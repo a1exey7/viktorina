@@ -1,0 +1,82 @@
+{
+  "rules": {
+    "config": {
+      ".read": false,
+      ".write": false
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.val() === root.child('config/pin').val())"
+      }
+    },
+    "library": {
+      ".read": "auth != null && root.child('admins/'+auth.uid).exists()",
+      ".write": "auth != null && root.child('admins/'+auth.uid).exists()"
+    },
+    "tv": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('admins/'+auth.uid).exists() || !data.exists() || data.child('uid').val() === auth.uid)",
+        ".validate": "newData.hasChild('uid')"
+      }
+    },
+    "results": {
+      ".read": "auth != null && root.child('admins/'+auth.uid).exists()",
+      "$id": {
+        ".write": "auth != null && !data.exists() && root.child('rooms/'+newData.child('room').val()+'/meta/tv').val() === auth.uid"
+      }
+    },
+    "rooms": {
+      ".read": "auth != null && root.child('admins/'+auth.uid).exists()",
+      "$room": {
+        ".write": "auth != null && root.child('admins/'+auth.uid).exists()",
+        "meta": {
+          ".read": "auth != null"
+        },
+        "secret": {
+          ".read": "auth != null && (root.child('admins/'+auth.uid).exists() || root.child('rooms/'+$room+'/meta/tv').val() === auth.uid)",
+          ".write": "auth != null && (root.child('admins/'+auth.uid).exists() || root.child('rooms/'+$room+'/meta/tv').val() === auth.uid)"
+        },
+        "pub": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('admins/'+auth.uid).exists() || root.child('rooms/'+$room+'/meta/tv').val() === auth.uid)"
+        },
+        "banned": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('admins/'+auth.uid).exists() || root.child('rooms/'+$room+'/meta/tv').val() === auth.uid)"
+        },
+        "cmd": {
+          ".read": "auth != null && (root.child('admins/'+auth.uid).exists() || root.child('rooms/'+$room+'/meta/tv').val() === auth.uid)",
+          "$id": {
+            ".write": "auth != null && (root.child('admins/'+auth.uid).exists() || root.child('rooms/'+$room+'/meta/tv').val() === auth.uid)"
+          }
+        },
+        "presence": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "slots": {
+          ".read": "auth != null",
+          ".write": false,
+          "$slot": {
+            ".write": "auth != null && (root.child('admins/'+auth.uid).exists() || root.child('rooms/'+$room+'/meta/tv').val() === auth.uid || (!root.child('rooms/'+$room+'/banned/'+auth.uid).exists() && root.child('rooms/'+$room+'/pub/phase').exists() && ((!data.exists() && newData.child('uid').val() === auth.uid && root.child('rooms/'+$room+'/pub/phase').val() !== 'final') || (data.child('uid').val() === auth.uid) || (data.exists() && newData.child('uid').val() === auth.uid && newData.child('name').val() === data.child('name').val() && !root.child('rooms/'+$room+'/presence/'+data.child('uid').val()).exists()))))",
+            ".validate": "$slot.matches(/^s([0-9]|1[0-9])$/) && newData.hasChildren(['uid','name']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 16"
+          }
+        },
+        "answers": {
+          ".read": "auth != null && (root.child('admins/'+auth.uid).exists() || root.child('rooms/'+$room+'/meta/tv').val() === auth.uid)",
+          "$key": {
+            "$slot": {
+              ".read": "auth != null && root.child('rooms/'+$room+'/slots/'+$slot+'/uid').val() === auth.uid",
+              ".write": "auth != null && root.child('rooms/'+$room+'/slots/'+$slot+'/uid').val() === auth.uid && !data.exists() && root.child('rooms/'+$room+'/pub/phase').val() === 'question' && root.child('rooms/'+$room+'/pub/paused').val() === false && root.child('rooms/'+$room+'/pub/qKey').val() === $key && now <= root.child('rooms/'+$room+'/pub/endsAt').val() + 800",
+              ".validate": "newData.child('at').val() === now && newData.child('option').isNumber() && newData.child('option').val() >= 0 && newData.child('option').val() <= 3"
+            }
+          }
+        }
+      }
+    }
+  }
+}

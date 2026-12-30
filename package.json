@@ -1,0 +1,30 @@
+{
+  "name": "novogodnyaya-viktorina",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && vite build && node scripts/pages.mjs",
+    "test": "node --import tsx test/cloud.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/lobster": "^6.0.1",
+    "@fontsource/nunito": "^6.0.1",
+    "firebase": "^13.5.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "esbuild": "^0.28.2",
+    "targaryen": "^3.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
